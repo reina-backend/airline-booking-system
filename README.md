@@ -118,3 +118,111 @@ flowchart LR
     M --- MY
 ```
 
+---
+
+## Service Screenshots (주요 서비스 화면)
+
+항공편 검색부터 부가서비스 선택, 결제, 발권 및 예약 조회까지의 전체 서비스 흐름입니다.
+
+### 1. Flight Search & Selection (항공편 검색 및 선택)
+
+- 편도 및 왕복 여정 검색
+- 출발지, 도착지, 여행 일정 및 탑승 인원 설정
+- 운항 일정과 운임 유형에 따른 항공편 선택
+
+<p align="center">
+  <img src="./screenshots/01-flight-search.png" width="90%">
+</p>
+
+<p align="center">
+  <img src="./screenshots/02-outbound-selection.png" width="90%">
+  <img src="./screenshots/02-outbound-selection2.png" width="90%">
+  <img src="./screenshots/03-inbound-selection.png" width="90%">
+</p>
+
+### 2. Passenger Information (탑승객 정보 입력)
+
+- 탑승객 및 예약자 정보 입력
+- 탑승객 유형에 따른 입력 정보 검증
+
+<p align="center">
+  <img src="./screenshots/04-passenger-info.png" width="90%">
+</p>
+
+### 3. Ancillary Services (부가서비스 선택)
+
+#### Seat Selection (좌석 선택)
+
+- 좌석 등급 및 위치에 따른 차등 요금 적용
+- 좌석별 선택 가능 여부 확인 및 임시 선점
+
+<p align="center">
+  <img src="./screenshots/05-seat-selection.png" width="90%">
+</p>
+
+#### Baggage Selection (수하물 선택)
+
+- 운임 유형에 따른 위탁수하물 조건 적용
+- 추가 수하물 구매 및 요금 계산
+
+<p align="center">
+  <img src="./screenshots/06-baggage-selection.png" width="90%">
+</p>
+
+#### Meal Selection (기내식 선택)
+
+- 노선별 구매 가능한 기내식 제공
+- 기내식 재고에 따른 구매 가능 여부 확인
+
+<p align="center">
+  <img src="./screenshots/07-meal-selection.png" width="90%">
+</p>
+
+### 4. Booking Review (예약 및 결제 금액 확인)
+
+- 항공운임, 유류할증료, 공항시설 사용료 및 기타 세금 확인
+- 선택한 부가서비스 내역 및 최종 결제 금액 확인
+- 결제 전 예약 정보 확인
+
+<p align="center">
+  <img src="./screenshots/08-price-summary.png" width="49%">
+  <img src="./screenshots/08-price-summary2.png" width="49%">
+</p>
+
+<p align="center">
+  <img src="./screenshots/09-booking-review.png" width="90%">
+</p>
+
+### 5. Payment & Booking Completion (결제 및 예약 완료)
+
+- 결제 수단 선택 및 외부 결제 서비스 연동
+- 결제 승인 결과 검증
+- 결제 완료 후 항공권 발권 처리
+
+<p align="center">
+  <img src="./screenshots/10-payment-method.png" width="90%">
+</p>
+
+<p align="center">
+  <img src="./screenshots/11-payment-process.png" width="49%">
+  <img src="./screenshots/11-payment-process2.png" width="49%">
+</p>
+
+<p align="center">
+  <img src="./screenshots/12-booking-complete.png" width="90%">
+</p>
+
+### 6. Reservation Management (예약 조회 및 관리)
+
+- 마이페이지를 통한 예약 목록 조회
+- 예약 상세 정보 및 구매한 부가서비스 확인
+- 발권된 전자항공권(E-Ticket) 열람
+
+<p align="center">
+  <img src="./screenshots/13-my-reservations.png" width="90%">
+  <img src="./screenshots/14-reservation-detail.png" width="90%">
+  <img src="./screenshots/15-e-ticket.png" width="90%">
+</p>
+
+---
+

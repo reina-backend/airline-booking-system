@@ -456,4 +456,44 @@ H2 기반 재고 쿼리, 트랜잭션 롤백 및
 
 ---
 
+## Troubleshooting (트러블슈팅)
+
+항공권 예약 및 결제 과정에서 발생할 수 있는 동시성 문제와 데이터 정합성 문제를 분석하고, 기존 처리 구조를 개선하였습니다.
+
+| No. | 주요 문제 | 해결 방법 | 상세 문서 |
+| :---: | --- | --- | :---: |
+| 01 | 중복 결제 및 결제 이후 발권 실패 | 예약 상태 검증, 비관적 락, 멱등성 처리, 발권 재시도 | [상세 보기](docs/troubleshooting/01-payment-reliability.md) |
+| 02 | 동시 재고 변경에 따른 갱신 손실 및 데이터 불일치 | 조건부 UPDATE, 원자적 재고 반환, 트랜잭션 관리 | [상세 보기](docs/troubleshooting/02-inventory-consistency.md) |
+| 03 | 동일 좌석의 동시 선택 및 중복 저장 | Redis HOLD, DB UNIQUE 제약조건, 충돌 예외 처리 | [상세 보기](docs/troubleshooting/03-seat-concurrency.md) |
+
+### 01. Payment Reliability & Failure Recovery
+**결제 안정성 및 장애 복구 구조 개선**
+
+- **Problem:** 결제 완료 이후 뒤로가기 및 동시 결제 요청으로 인한 중복 결제 가능성, 결제 승인 이후 발권 실패 문제
+- **Root Cause:** 클라이언트 제어만으로는 중복 요청을 완전히 차단할 수 없으며, 결제와 발권의 처리 상태를 구분할 필요가 있음
+- **Solution:** 예약 상태 검증, 비관적 락 및 멱등성 처리 적용, 결제와 발권의 처리 분리, 발권 재시도 스케줄러 구성
+- **Result:** 중복 결제 방지 및 결제 완료 후 발권 실패 건에 대한 복구 구조 마련
+
+[트러블슈팅 상세 보기](docs/troubleshooting/01-payment-reliability.md)
+
+### 02. Inventory Concurrency & Consistency
+**항공권·부가서비스 재고 동시성 및 정합성 개선**
+
+- **Problem:** 동시 재고 변경에 따른 갱신 손실 가능성, Redis와 DB 간 기내식 재고 정합성 문제
+- **Root Cause:** 조회 후 변경하는 재고 처리 방식과 Redis·DB 간 트랜잭션 범위 차이
+- **Solution:** 조건부 UPDATE 및 원자적 재고 반환 적용, 기내식 재고와 선택 내역의 DB 트랜잭션 통합, 예약 만료 처리 시 최신 상태 재검증
+- **Result:** 동시 재고 변경에 따른 갱신 손실 방지 및 재고 변경 실패 시 전체 롤백을 통한 정합성 확보
+
+[트러블슈팅 상세 보기](docs/troubleshooting/02-inventory-consistency.md)
+
+### 03. Seat Concurrency & Duplicate Assignment Prevention
+**좌석 임시 점유 및 중복 배정 방지**
+
+- **Problem:** 여러 고객이 동일한 좌석맵을 조회한 이후 같은 좌석을 동시에 선택할 수 있는 문제
+- **Root Cause:** 좌석맵 조회 시점과 실제 선택 시점의 차이, 예약 단위 Redis HOLD 키의 보호 범위 한계
+- **Solution:** Redis 기반 임시 점유 관리, 항공편·좌석번호 기반 DB UNIQUE 제약조건 적용, 좌석 저장 충돌 시 트랜잭션 롤백 및 재선택 안내
+- **Result:** 임시 점유 단계에서 좌석 선택 충돌을 줄이고, 최종 DB 저장 단계에서 동일 좌석의 중복 저장 방지
+
+[트러블슈팅 상세 보기](docs/troubleshooting/03-seat-concurrency.md)
+
 

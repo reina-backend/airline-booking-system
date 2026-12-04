@@ -34,39 +34,56 @@
 ---
 
 
+
 ### 🏗 System Architecture
 
 ```mermaid
 flowchart TB
     U["사용자 브라우저"]
+    DNS["DuckDNS"]
+    LE["Let's Encrypt"]
+
+    U -.->|"도메인 조회"| DNS
 
     subgraph EC2["AWS EC2 (Ubuntu)"]
-        N["Nginx Reverse Proxy :80"]
+        N["Nginx Reverse Proxy :80 / :443"]
+        CERT["Certbot"]
 
         subgraph DOCKER["Docker Compose"]
             APP["Spring Boot Application :8080"]
-            DB[("MySQL")]
-            REDIS[("Redis")]
+            DB[("MySQL 8.0")]
+            REDIS[("Redis 7")]
         end
 
-        N -->|"127.0.0.1:8080"| APP
+        CERT -.->|"TLS 인증서 관리"| N
+        N -->|"HTTP / 127.0.0.1:8080"| APP
         APP -->|"JPA / Hibernate"| DB
         APP -->|"Redis Connection"| REDIS
     end
 
-    U -->|"HTTP"| N
+    U -->|"HTTPS :443"| N
+    CERT -.->|"인증서 발급 및 갱신 요청"| LE
 ```
-
 
 **Architecture Overview**
 
-- **Nginx**: 외부 HTTP 요청을 Spring Boot 애플리케이션으로 전달
+- **DuckDNS**: 서비스 도메인 제공 및 AWS EC2 IP 주소 연결
+- **Let's Encrypt**: HTTPS 통신을 위한 TLS 인증서 발급
+- **Certbot**: TLS 인증서 발급 및 갱신 관리
+- **Nginx**: HTTPS 요청 처리 및 Spring Boot 애플리케이션으로의 리버스 프록시
 - **Spring Boot**: 예약, 결제, 발권 등 비즈니스 로직 처리
-- **MySQL**: 예약 및 항공권 등 영속 데이터 저장
-- **Redis**: 임시 데이터 저장 및 캐싱
+- **MySQL**: 예약, 결제, 항공권 및 재고 등 영속 데이터 저장
+- **Redis**: 좌석 임시 점유, 예약 유효시간과 연계한 TTL 및 임시 데이터 관리
 - **Docker Compose**: 애플리케이션, MySQL, Redis 컨테이너 관리
 - **AWS EC2**: 애플리케이션 배포 및 실행 환경
 
+**HTTPS & Reverse Proxy**
+
+Let's Encrypt에서 발급받은 TLS 인증서를 Nginx에 적용하여
+사용자와 서버 간 HTTPS 통신을 구성하였습니다.
+
+Nginx에서 HTTPS 요청을 처리한 후 내부 Spring Boot 애플리케이션
+(`127.0.0.1:8080`)으로 HTTP 요청을 전달하도록 구성하였습니다.
 
 
 ---
